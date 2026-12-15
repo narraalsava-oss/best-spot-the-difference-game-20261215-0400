@@ -4,7 +4,7 @@
 // smaller, quieter changes.
 
 import { makeRng } from './seeded-random.js';
-import { el, shade } from './scene-kit.js';
+import { el } from './scene-kit.js';
 
 export const KINDS = [
   { id: 'vanished', label: 'Vanished', past: 'Something vanished!' },
@@ -24,12 +24,26 @@ const DETAILABLE = new Set(['house', 'boat', 'lantern', 'stall', 'jar', 'dome', 
   'cat', 'umbrella', 'sign', 'telescope', 'clockTower', 'kite', 'plant', 'crate', 'barrel',
   'buoy', 'fish', 'lighthouse', 'astrolabe', 'moon', 'planet']);
 
-// Small props only, planted low in the busy foreground where a twin
-// painting would plausibly gain one — never a crate floating in the sky.
 const APPEAR_POOL = [
-  { t: 'cat', s: 0.08 }, { t: 'jar', s: 0.085 }, { t: 'plant', s: 0.09 },
-  { t: 'fruitPile', s: 0.085 }, { t: 'barrel', s: 0.09 }, { t: 'lantern', s: 0.06 },
+  { t: 'cat', s: 0.095 }, { t: 'jar', s: 0.105 }, { t: 'lantern', s: 0.075 },
+  { t: 'kite', s: 0.14 }, { t: 'plant', s: 0.105 }, { t: 'bird', s: 0.06 },
+  { t: 'crate', s: 0.105 }, { t: 'fruitPile', s: 0.105 }, { t: 'buoy', s: 0.1 },
 ];
+
+// Where an appeared prop plausibly sits, as a y band per type. The rolled
+// grid spot is remapped into the band, so a crate never floats in the sky
+// and a buoy always rides the water.
+const APPEAR_BAND = {
+  cat: [0.8, 0.93], jar: [0.8, 0.93], plant: [0.8, 0.93], crate: [0.8, 0.93],
+  fruitPile: [0.8, 0.93], buoy: [0.68, 0.84],
+  lantern: [0.14, 0.34], kite: [0.14, 0.34], bird: [0.12, 0.3],
+};
+// Props that belong to another chapter get swapped for a local one.
+const APPEAR_SWAP = {
+  market: { buoy: 'fruitPile', bird: 'kite' },
+  observatory: { buoy: 'jar', fruitPile: 'crate' },
+  harbor: { fruitPile: 'crate' },
+};
 
 function dist(a, b) {
   const dx = a.x - b.x;
@@ -65,17 +79,20 @@ export function chooseDifferences(scene, elements, count, seed) {
       if (kind === 'appeared') {
         // find a quiet spot on a coarse grid, away from other differences
         const spots = [];
-        for (let gx = 0.09; gx <= 0.92; gx += 0.083) {
-          for (let gy = 0.6; gy <= 0.93; gy += 0.11) spots.push({ x: gx, y: gy });
+        for (let gx = 0.1; gx <= 0.91; gx += 0.09) {
+          for (let gy = 0.16; gy <= 0.93; gy += 0.11) spots.push({ x: gx, y: gy });
         }
         for (const spot of rng.shuffle(spots)) {
           if (!farEnough(spot)) continue;
           const proto = rng.pick(APPEAR_POOL);
-          const e = el(proto.t, spot.x, spot.y, proto.s, rng.pick(scene.palette.accents),
+          const t = (APPEAR_SWAP[scene.theme] || {})[proto.t] || proto.t;
+          const band = APPEAR_BAND[t] || [0.6, 0.93];
+          const y = band[0] + ((spot.y - 0.16) / 0.77) * (band[1] - band[0]);
+          const e = el(t, spot.x, y, proto.s, rng.pick(scene.palette.accents),
             { layer: 6.2, diffable: true, flip: rng.chance(0.5), seed: rng.int(1, 999), c2: rng.pick(scene.palette.accents) });
           e.id = 9000 + extra.length;
           extra.push(e);
-          placed = { kind, x: spot.x, y: spot.y, r: 0.045, elementId: e.id, mutation: { onlyRight: true } };
+          placed = { kind, x: spot.x, y, r: 0.06, elementId: e.id, mutation: { onlyRight: true } };
           break;
         }
       } else {
@@ -83,28 +100,24 @@ export function chooseDifferences(scene, elements, count, seed) {
           if (used.has(e.id) || !farEnough(e)) continue;
           if (kind === 'mirrored' && !MIRRORABLE.has(e.t)) continue;
           if (kind === 'detail' && !DETAILABLE.has(e.t)) continue;
-          if (kind === 'vanished' && e.s > 0.24) continue; // never vanish the landmark
-          // never recolour the sun/moon/sky: a purple sun reads at a glance.
-          // Big elements shift tone; small ones take a neighbouring accent.
-          if (kind === 'recolored' && ['sun', 'moon', 'cloud', 'ridge'].includes(e.t)) continue;
+          if (kind === 'vanished' && e.s > 0.34) continue; // never vanish the landmark
           used.add(e.id);
           const mutation = {};
           if (kind === 'vanished') mutation.hide = true;
           if (kind === 'recolored') {
-            mutation.color = e.s > 0.17
-              ? shade(e.c, rng.chance(0.5) ? 0.68 : 1.38)
-              : rng.pick(scene.palette.accents.filter((c) => c !== e.c));
+            const pool = scene.palette.accents.filter((c) => c !== e.c);
+            mutation.color = rng.pick(pool);
           }
           if (kind === 'resized') {
-            const f = subtle === 1 ? 1.34 : subtle === 2 ? 1.3 : 1.26;
+            const f = subtle === 1 ? 1.5 : subtle === 2 ? 1.42 : 1.34;
             mutation.scale = rng.chance(0.5) ? f : 1 / f;
           }
           if (kind === 'mirrored') mutation.flip = true;
           if (kind === 'detail') mutation.detail = !e.detail;
-          if (kind === 'shifted') mutation.dx = (subtle === 1 ? 0.04 : subtle === 2 ? 0.036 : 0.03) * (rng.chance(0.5) ? 1 : -1);
+          if (kind === 'shifted') mutation.dx = (subtle === 1 ? 0.05 : subtle === 2 ? 0.042 : 0.034) * (rng.chance(0.5) ? 1 : -1);
           placed = {
             kind, x: e.x + (mutation.dx || 0) / 2, y: e.y,
-            r: Math.max(0.042, Math.min(0.075, e.s * 0.42)), elementId: e.id, mutation,
+            r: Math.max(0.05, e.s * 0.55), elementId: e.id, mutation,
           };
           break;
         }

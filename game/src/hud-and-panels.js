@@ -157,8 +157,9 @@ function drawFooter(ctx, hunt) {
   text(ctx, `streak ${hunt.combo} · best ${hunt.bestStreak}`, 36, 736, 15, '#cbb8ff', 'left', 700);
   text(ctx, `SCORE ${hunt.score}`, 220, 708, 26, CREAM);
   text(ctx, `● ${G.profile.coins} coins · misses ${hunt.misses}`, 220, 736, 15, '#ffd166', 'left', 700);
-  text(ctx, 'Click either picture · arrows+Enter · H hint · Z lens · P pause', 36, 768, 14.5,
-    'rgba(255,243,214,0.65)', 'left', 600);
+  text(ctx, '161 differences · 18 paintings · 54 stars', 36, 768, 15.5, '#ffe45e', 'left', 800);
+  text(ctx, 'Click either picture · arrows+Enter · H hint · Z lens · P pause', 640, 772, 13.5,
+    'rgba(255,243,214,0.6)', 'center', 600);
   // message centre
   if (G.message && G.now < G.messageUntil) {
     rr(ctx, 430, 700, 420, 52, 14);

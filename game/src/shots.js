@@ -29,22 +29,28 @@ function presetProfile() {
   p.endlessBest = 2840;
 }
 
-// Pre-find n differences, spread across the panel with varied kinds.
+// Pre-find n differences for a screenshot: kinds that read at contact-sheet
+// size first (big recolour, appeared, vanished, resized), spread across the
+// panel, away from the frame edges so the gold rings sit cleanly.
+const READABLE = { recolored: 5, appeared: 4.5, vanished: 4, resized: 4.4, mirrored: 1.4, detail: 1.5, shifted: 1 };
 function preFind(hunt, n) {
-  const pool = hunt.diffs.filter((d) => d.y > 0.17 && d.x > 0.07 && d.x < 0.93);
-  const sorted = (pool.length >= n ? pool : hunt.diffs).slice()
-    .sort((a, b) => (a.x + a.y * 0.6) - (b.x + b.y * 0.6));
   const picked = [];
   const kindsUsed = new Set();
-  for (let i = 0; i < n; i++) {
-    const idx = Math.floor((i + 0.5) * sorted.length / n);
-    let cand = sorted[idx];
-    if (kindsUsed.has(cand.kind)) {
-      const alt = sorted.find((d) => !picked.includes(d) && !kindsUsed.has(d.kind));
-      if (alt) cand = alt;
+  while (picked.length < n) {
+    let best = null;
+    let bestScore = -Infinity;
+    for (const d of hunt.diffs) {
+      if (picked.includes(d)) continue;
+      const spread = picked.length
+        ? Math.min(...picked.map((p) => Math.hypot(d.x - p.x, (d.y - p.y) * 0.93)))
+        : 0.5;
+      const edge = Math.min(d.x, 1 - d.x, d.y, 1 - d.y);
+      const score = (READABLE[d.kind] || 1) + spread * 7 + Math.min(edge, 0.18) * 4
+        + Math.min(d.r, 0.12) * 6 - (kindsUsed.has(d.kind) ? 3.4 : 0);
+      if (score > bestScore) { bestScore = score; best = d; }
     }
-    picked.push(cand);
-    kindsUsed.add(cand.kind);
+    picked.push(best);
+    kindsUsed.add(best.kind);
   }
   for (const d of picked) d.found = true;
   hunt.found = picked.length;
@@ -72,8 +78,8 @@ export function applyShot(name) {
     hunt.timeLeft = 107; hunt.timeTotal = 180;
     hunt.hearts = 3; hunt.maxHearts = 3;
     hunt.hintsLeft = 2;
-    const last = found[found.length - 1];
-    hunt.floaters.push({ x: last.x, y: last.y - 0.06, text: '+240', life: 999 });
+    const last = found.find((d) => d.kind === 'appeared') || found[found.length - 1];
+    hunt.floaters.push({ x: last.x, y: last.y - 0.1, text: '+240', life: 999 });
     freezeMessage(`${kindPast(last.kind)} +240  COMBO x2`);
     return;
   }
@@ -88,12 +94,14 @@ export function applyShot(name) {
     const unfound = hunt.diffs.filter((d) => !d.found);
     const hinted = unfound.find((d) => d.x > 0.58 && d.x < 0.84 && d.y > 0.42 && d.y < 0.72) || unfound[0];
     hunt.hintRing = { diff: hinted, until: Number.MAX_SAFE_INTEGER };
-    const lensTarget = unfound.find((d) => d.x > 0.26 && d.x < 0.5 && d.y > 0.34 && d.y < 0.6
-      && Math.hypot(d.x - hinted.x, d.y - hinted.y) > 0.34)
-      || unfound.find((d) => d.y > 0.25 && d.y < 0.75) || unfound[1];
     hunt.lensOn = true;
-    // park the lens over the busy stall row so the zoom shows goods, not sky
-    hunt.lensPos = { x: Math.min(0.44, Math.max(0.3, lensTarget.x)), y: 0.67 };
+    // park the lens on a recognisable chunk of scene, clear of every found
+    // ring and of the hint ring, so nothing it should showcase is hidden
+    const avoid = [...hunt.diffs.filter((d) => d.found), hinted];
+    const spots = [[0.55, 0.4, 0.09], [0.18, 0.5, 0.04], [0.3, 0.42, 0.02], [0.22, 0.36, 0], [0.5, 0.58, 0], [0.24, 0.74, 0]];
+    hunt.lensPos = spots
+      .map(([x, y, bonus]) => ({ x, y, d: bonus + Math.min(...avoid.map((a) => Math.hypot(x - a.x, (y - a.y) * 0.93))) }))
+      .sort((a, b) => b.d - a.d)[0];
     G.overlay = 'shop';
     freezeMessage(`Hint: something ${kindLabel(hinted.kind)} inside the gold ring.`);
     return;
@@ -106,8 +114,8 @@ export function applyShot(name) {
     hunt.timeLeft = 154; hunt.timeTotal = 240;
     hunt.hearts = 3; hunt.maxHearts = 4;
     hunt.hintsLeft = 1; hunt.hintUsed = 1;
-    const last = found[found.length - 1];
-    hunt.floaters.push({ x: last.x, y: last.y - 0.06, text: '+300', life: 999 });
+    const last = found.find((d) => d.y > 0.55 && d.x > 0.3 && d.x < 0.75) || found[found.length - 1];
+    hunt.floaters.push({ x: last.x, y: last.y - 0.1, text: '+300', life: 999 });
     G.overlay = 'journal';
     freezeMessage(`${kindPast(last.kind)} +300  COMBO x3`);
     return;
