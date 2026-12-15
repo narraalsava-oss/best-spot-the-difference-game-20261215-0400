@@ -31,7 +31,9 @@ function presetProfile() {
 
 // Pre-find n differences, spread across the panel with varied kinds.
 function preFind(hunt, n) {
-  const sorted = hunt.diffs.slice().sort((a, b) => (a.x + a.y * 0.6) - (b.x + b.y * 0.6));
+  const pool = hunt.diffs.filter((d) => d.y > 0.17 && d.x > 0.07 && d.x < 0.93);
+  const sorted = (pool.length >= n ? pool : hunt.diffs).slice()
+    .sort((a, b) => (a.x + a.y * 0.6) - (b.x + b.y * 0.6));
   const picked = [];
   const kindsUsed = new Set();
   for (let i = 0; i < n; i++) {
@@ -84,13 +86,14 @@ export function applyShot(name) {
     hunt.hearts = 3; hunt.maxHearts = 4;
     hunt.hintsLeft = 2; hunt.hintUsed = 1;
     const unfound = hunt.diffs.filter((d) => !d.found);
-    const hinted = unfound.find((d) => d.x > 0.52 && d.x < 0.86 && d.y > 0.3 && d.y < 0.72) || unfound[0];
+    const hinted = unfound.find((d) => d.x > 0.58 && d.x < 0.84 && d.y > 0.42 && d.y < 0.72) || unfound[0];
     hunt.hintRing = { diff: hinted, until: Number.MAX_SAFE_INTEGER };
-    const lensTarget = unfound.find((d) => d.x > 0.24 && d.x < 0.62 && d.y > 0.3 && d.y < 0.66
-      && Math.hypot(d.x - hinted.x, d.y - hinted.y) > 0.3)
+    const lensTarget = unfound.find((d) => d.x > 0.26 && d.x < 0.5 && d.y > 0.34 && d.y < 0.6
+      && Math.hypot(d.x - hinted.x, d.y - hinted.y) > 0.34)
       || unfound.find((d) => d.y > 0.25 && d.y < 0.75) || unfound[1];
     hunt.lensOn = true;
-    hunt.lensPos = { x: lensTarget.x, y: lensTarget.y };
+    // park the lens over the busy stall row so the zoom shows goods, not sky
+    hunt.lensPos = { x: Math.min(0.44, Math.max(0.3, lensTarget.x)), y: 0.67 };
     G.overlay = 'shop';
     freezeMessage(`Hint: something ${kindLabel(hinted.kind)} inside the gold ring.`);
     return;

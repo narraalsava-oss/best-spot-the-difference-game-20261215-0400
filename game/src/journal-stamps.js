@@ -42,7 +42,7 @@ const STAMP_ICONS = { harbor: '⚓', market: '✿', observatory: '★' };
 // Strip under the boss panels: kinds checklist, stamp row, achievements.
 export function drawJournalStrip(ctx, x, y, w, h) {
   const p = G.profile;
-  panel(ctx, x, y, w, h, 'rgba(29,18,51,0.94)');
+  panel(ctx, x, y, w, h, 'rgba(43,28,74,0.96)');
   text(ctx, 'JOURNAL — stamps, kinds & achievements', x + 18, y + 24, 21, GOLD);
   text(ctx, `${stampCount(p)}/18 stamps   ·   ${achievementCount(p)}/12 achievements   ·   ${p.totalFound} finds lifetime`,
     x + w - 18, y + 24, 18, '#cbb8ff', 'right', 700);
@@ -52,30 +52,34 @@ export function drawJournalStrip(ctx, x, y, w, h) {
   text(ctx, '7 DIFFERENCE KINDS', x + 18, y + 58, 15, '#cbb8ff');
   KINDS.forEach((k, i) => {
     const cx = x + 18 + (i % 4) * 148;
-    const cy = y + 86 + Math.floor(i / 4) * 44;
+    const cy = y + 92 + Math.floor(i / 4) * 54;
     const inScene = hunt ? hunt.diffs.filter((d) => d.kind === k.id) : [];
     const foundHere = inScene.filter((d) => d.found).length;
-    rr(ctx, cx, cy - 17, 138, 36, 9);
+    rr(ctx, cx, cy - 22, 138, 46, 9);
     ctx.fillStyle = foundHere > 0 ? 'rgba(6,214,160,0.18)' : 'rgba(255,243,214,0.07)';
     ctx.fill();
     ctx.lineWidth = 1.5;
     ctx.strokeStyle = foundHere > 0 ? '#06d6a0' : 'rgba(255,201,77,0.4)';
     ctx.stroke();
-    text(ctx, `${foundHere > 0 ? '✓' : '·'} ${k.label}`, cx + 10, cy, 15, CREAM);
-    text(ctx, inScene.length ? `${foundHere}/${inScene.length}` : `${p.kindsFound[k.id] || 0}`,
-      cx + 128, cy, 14, GOLD, 'right');
+    text(ctx, `${foundHere > 0 ? '✓' : '·'} ${k.label}`, cx + 10, cy - 7, 15.5, CREAM);
+    text(ctx, inScene.length ? `${foundHere}/${inScene.length} here` : `${p.kindsFound[k.id] || 0} found`,
+      cx + 10, cy + 13, 12.5, GOLD, 'left', 700);
+    text(ctx, `${p.kindsFound[k.id] || 0}×`, cx + 128, cy - 7, 13, '#cbb8ff', 'right', 700);
   });
-  text(ctx, hunt ? 'found in this scene / present' : 'lifetime finds per kind',
-    x + 18, y + h - 18, 13, 'rgba(255,243,214,0.6)', 'left', 600);
+  const totalDiffs = SCENES.reduce((a, s) => a + s.diffs, 0);
+  text(ctx, `${totalDiffs} campaign differences · 54 stars · best combo ${p.bestCombo} · ${p.scenesCleared} scenes cleared`,
+    x + 18, y + h - 42, 14.5, '#ffe45e', 'left', 700);
+  text(ctx, hunt ? 'kinds: found here / present · lifetime count at right' : 'lifetime finds per kind',
+    x + 18, y + h - 18, 13, 'rgba(255,243,214,0.65)', 'left', 600);
 
   // stamp row (middle block): 18 stamps, chapter colours
   const sx = x + 640;
   text(ctx, 'STAMP BOOK', sx, y + 58, 15, '#cbb8ff');
   SCENES.forEach((s, i) => {
     const cx = sx + (i % 9) * 40;
-    const cy = y + 92 + Math.floor(i / 9) * 52;
+    const cy = y + 98 + Math.floor(i / 9) * 58;
     const got = !!p.stamps[s.id];
-    ctx.beginPath(); ctx.arc(cx + 16, cy, 17, 0, Math.PI * 2);
+    ctx.beginPath(); ctx.arc(cx + 16, cy, 18.5, 0, Math.PI * 2);
     ctx.fillStyle = got ? CHAPTERS[s.chapter - 1].color : 'rgba(255,243,214,0.1)';
     ctx.fill();
     ctx.lineWidth = 2;
@@ -85,15 +89,19 @@ export function drawJournalStrip(ctx, x, y, w, h) {
     text(ctx, got ? STAMP_ICONS[s.theme] : String(s.num), cx + 16, cy + 1, got ? 17 : 13,
       got ? '#241638' : 'rgba(255,243,214,0.55)', 'center');
   });
-  text(ctx, 'Harbor ⚓ · Market ✿ · Observatory ★', sx, y + h - 18, 13, 'rgba(255,243,214,0.6)', 'left', 600);
+  text(ctx, 'Harbor ⚓ 6 · Market ✿ 6 · Observatory ★ 6', sx, y + h - 42, 14.5, '#ffe45e', 'left', 700);
+  text(ctx, 'one stamp per restored twin painting', sx, y + h - 18, 13, 'rgba(255,243,214,0.65)', 'left', 600);
 
   // achievements (right block)
   const ax = x + 1030;
   text(ctx, 'ACHIEVEMENTS', ax, y + 58, 15, '#cbb8ff');
   ACHIEVEMENTS.slice(0, 6).forEach((a, i) => {
     const got = !!p.achievements[a.id];
-    text(ctx, `${got ? '★' : '☆'} ${a.name}`, ax, y + 86 + i * 24, 14.5,
-      got ? '#ffd166' : 'rgba(255,243,214,0.45)', 'left', 700);
+    const cy = y + 84 + i * 27;
+    rr(ctx, ax - 6, cy - 12, 206, 24, 7);
+    ctx.fillStyle = got ? 'rgba(255,201,77,0.14)' : 'rgba(255,243,214,0.05)'; ctx.fill();
+    text(ctx, `${got ? '★' : '☆'} ${a.name}`, ax + 4, cy, 14.5,
+      got ? '#ffd166' : 'rgba(255,243,214,0.5)', 'left', 700);
   });
   text(ctx, `+ ${Math.max(0, achievementCount(p) - ACHIEVEMENTS.slice(0, 6).filter((a) => p.achievements[a.id]).length)} more in journal (J)`,
     ax, y + h - 18, 13, 'rgba(255,243,214,0.6)', 'left', 600);

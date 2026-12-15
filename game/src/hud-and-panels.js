@@ -170,16 +170,21 @@ function drawFooter(ctx, hunt) {
       'rgba(255,243,214,0.6)', 'center', 700);
   }
   // buttons right, two rows of four
-  const labels = [
+  // four hero tools big; four quiet utilities small underneath
+  const hero = [
     [`? Hint (${hunt.hintsLeft})`, 'hint', true], [hunt.lensOn ? '◎ Lens ON' : '◎ Lens (Z)', 'lens', hunt.lensOn],
-    ['❚❚ Pause', 'pause', false], ['Give up', 'giveup', false],
-    ['Map (M)', 'map', false], ['Shop (S)', 'shop', false],
-    ['Journal (J)', 'journal', false], [G.muted ? '♪ Muted' : '♪ Sound', 'mute', false],
+    ['Shop (S)', 'shop', false], ['Journal (J)', 'journal', false],
   ];
-  labels.forEach(([label, action, accent], i) => {
-    const bx = 872 + (i % 4) * 98;
-    const by = 694 + Math.floor(i / 4) * 48;
-    button(ctx, bx, by, 92, 40, label, action, accent);
+  hero.forEach(([label, action, accent], i) => button(ctx, 872 + i * 98, 692, 92, 42, label, action, accent));
+  const quiet = [['Map (M)', 'map'], ['❚❚ Pause', 'pause'], ['Give up', 'giveup'],
+    [G.muted ? '♪ Muted' : '♪ Sound', 'mute']];
+  quiet.forEach(([label, action], i) => {
+    const bx = 872 + i * 98;
+    rr(ctx, bx, 742, 92, 34, 9);
+    ctx.fillStyle = 'rgba(255,243,214,0.05)'; ctx.fill();
+    ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(255,201,77,0.3)'; ctx.stroke();
+    text(ctx, label, bx + 46, 760, 14.5, 'rgba(255,243,214,0.78)', 'center', 700);
+    addButton(bx, 742, 92, 34, action, label);
   });
 }
 

@@ -31,26 +31,32 @@ export function drawPanelOverlays(ctx, hunt, panels) {
     if (hunt.hintRing) {
       const d = hunt.hintRing.diff;
       const pulse = 1 + 0.06 * Math.sin(G.now / 160);
-      ring(ctx, px(d.x), py(d.y), rect.w * 0.13 * pulse, 'rgba(255,201,77,0.95)', 4, [10, 7]);
-      ring(ctx, px(d.x), py(d.y), rect.w * 0.13 * pulse + 7, 'rgba(255,228,94,0.4)', 2);
+      const hr = rect.w * 0.095 * pulse;
+      const hx = Math.max(rect.x + hr + 3, Math.min(rect.x + rect.w - hr - 3, px(d.x)));
+      const hy = Math.max(rect.y + hr + 3, Math.min(rect.y + rect.h - hr - 3, py(d.y)));
+      ring(ctx, hx, hy, hr, 'rgba(255,201,77,0.95)', 3, [8, 6]);
     }
 
     // found markers on both panels
     for (const d of hunt.diffs) {
       if (!d.found) continue;
-      const r = Math.min(54, Math.max(24, d.r * rect.w * 0.92));
-      ctx.beginPath(); ctx.arc(px(d.x), py(d.y), r, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(255,201,77,0.16)'; ctx.fill();
-      ring(ctx, px(d.x), py(d.y), r, '#ffc94d', 5);
-      ring(ctx, px(d.x), py(d.y), r + 4, 'rgba(36,22,56,0.55)', 2);
-      // check badge
-      const bx = px(d.x) + r * 0.72, by = py(d.y) - r * 0.72;
-      ctx.beginPath(); ctx.arc(bx, by, 13, 0, Math.PI * 2);
+      const r = Math.min(38, Math.max(20, d.r * rect.w * 0.8));
+      // clamp the whole ring inside the panel: never clipped by the frame
+      const cx = Math.max(rect.x + r + 3, Math.min(rect.x + rect.w - r - 3, px(d.x)));
+      const cy = Math.max(rect.y + r + 3, Math.min(rect.y + rect.h - r - 3, py(d.y)));
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,201,77,0.10)'; ctx.fill();
+      ring(ctx, cx, cy, r, '#ffc94d', 3.5);
+      ring(ctx, cx, cy, r + 3, 'rgba(36,22,56,0.45)', 1.5);
+      // check badge, also clamped inside
+      const bx = Math.max(rect.x + 12, Math.min(rect.x + rect.w - 12, cx + r * 0.72));
+      const by = Math.max(rect.y + 12, Math.min(rect.y + rect.h - 12, cy - r * 0.72));
+      ctx.beginPath(); ctx.arc(bx, by, 10.5, 0, Math.PI * 2);
       ctx.fillStyle = '#06d6a0'; ctx.fill();
       ctx.lineWidth = 2.5; ctx.strokeStyle = '#ffffff'; ctx.stroke();
       ctx.beginPath();
-      ctx.moveTo(bx - 6, by); ctx.lineTo(bx - 1.5, by + 5); ctx.lineTo(bx + 7, by - 5);
-      ctx.lineWidth = 3.5; ctx.strokeStyle = '#ffffff'; ctx.lineCap = 'round'; ctx.stroke();
+      ctx.moveTo(bx - 5, by); ctx.lineTo(bx - 1.5, by + 4); ctx.lineTo(bx + 5.5, by - 4);
+      ctx.lineWidth = 3; ctx.strokeStyle = '#ffffff'; ctx.lineCap = 'round'; ctx.stroke();
     }
 
     // miss X marks
@@ -91,7 +97,7 @@ export function drawPanelOverlays(ctx, hunt, panels) {
 // be compared up close without view drift. Toggling never costs a miss.
 function drawLens(ctx, hunt, panels) {
   if (!hunt.lensOn || !hunt.panelCanvases) return;
-  const R = 84 + upgradeLevel(G.profile, 'lens') * 6;
+  const R = 54 + upgradeLevel(G.profile, 'lens') * 5; // slim lens: zoom without hiding the scene
   const zoom = 2.1;
   panels.forEach((rect, side) => {
     const cx = rect.x + hunt.lensPos.x * rect.w;
@@ -105,17 +111,17 @@ function drawLens(ctx, hunt, panels) {
     ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip();
     ctx.drawImage(src, sx, sy, srcW, srcW, cx - R, cy - R, R * 2, R * 2);
     ctx.restore();
-    ring(ctx, cx, cy, R, '#ffc94d', 5);
-    ring(ctx, cx, cy, R + 4, 'rgba(36,22,56,0.7)', 2);
+    ring(ctx, cx, cy, R, '#ffc94d', 4);
+    ring(ctx, cx, cy, R + 3, 'rgba(36,22,56,0.7)', 1.5);
     // handle
-    ctx.strokeStyle = '#8a5a33'; ctx.lineWidth = 11; ctx.lineCap = 'round';
+    ctx.strokeStyle = '#8a5a33'; ctx.lineWidth = 9; ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(cx + R * 0.72, cy + R * 0.72);
-    ctx.lineTo(cx + R * 1.08, cy + R * 1.08);
+    ctx.lineTo(cx + R * 1.02, cy + R * 1.02);
     ctx.stroke();
-    ctx.beginPath(); ctx.arc(cx, cy + R - 20, 17, 0, Math.PI * 2);
+    ctx.beginPath(); ctx.arc(cx, cy + R - 15, 14, 0, Math.PI * 2);
     ctx.fillStyle = 'rgba(29,18,51,0.85)'; ctx.fill();
-    text(ctx, '2.1x', cx, cy + R - 19, 13, '#ffe45e', 'center');
+    text(ctx, '2.1x', cx, cy + R - 14, 11.5, '#ffe45e', 'center');
   });
 }
 

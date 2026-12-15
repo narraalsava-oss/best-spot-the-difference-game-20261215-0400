@@ -42,8 +42,8 @@ export function buyUpgrade(id) {
 // a hunt and inside the map-screen shop overlay.
 export function drawShopStrip(ctx, x, y, w, h) {
   const p = G.profile;
-  panel(ctx, x, y, w, h, 'rgba(29,18,51,0.94)');
-  text(ctx, 'TOOL SHOP — 8 upgrades (S closes)', x + 18, y + 24, 21, GOLD);
+  panel(ctx, x, y, w, h, 'rgba(43,28,74,0.96)');
+  text(ctx, 'TOOL SHOP — 8 upgrades · 28 levels (S closes)', x + 18, y + 24, 21, GOLD);
   text(ctx, `● ${p.coins} coins`, x + w - 18, y + 24, 21, '#ffd166', 'right');
   const gap = 10;
   const cardW = (w - 36 - gap * 7) / 8;
@@ -81,7 +81,7 @@ export function drawShopStrip(ctx, x, y, w, h) {
     // description, wrapped by hand into short lines
     const lines = wrapDesc(up.desc, 15);
     lines.slice(0, 3).forEach((ln, li) => {
-      text(ctx, ln, cx + cardW / 2, cardY + 134 + li * 15, 12.5, 'rgba(255,243,214,0.75)', 'center', 600);
+      text(ctx, ln, cx + cardW / 2, cardY + 134 + li * 16, 13.5, 'rgba(255,243,214,0.88)', 'center', 700);
     });
     const btnY = cardY + cardH - 40;
     rr(ctx, cx + 8, btnY, cardW - 16, 32, 9);

@@ -16,7 +16,7 @@ export const MARKET_SCENES = [
   { id: 'm4', num: 10, name: 'Kite Square', chapter: 2, theme: 'market', diffs: 9, time: 190, seed: 2204, landmark: 'clockTower',
     palette: { sky: ['#90e0ef', '#ffffff', '#fff3d6'], far: '#7f8fc9', mid: '#5a6bb0', ground: '#f1fa8c', ground2: '#e9d8a6', houses: ['#ffffff', '#ffcfd2', '#a0c4ff', '#caffbf'], roofs: ['#d64570', '#457b9d', '#f77f00'], accents: A, sun: '#ffea00' } },
   { id: 'm5', num: 11, name: 'Dyehouse Lane', chapter: 2, theme: 'market', diffs: 10, time: 200, seed: 2205, landmark: 'dome',
-    palette: { sky: ['#ffc8dd', '#ffdfba', '#fff3d6'], far: '#9d7bb8', mid: '#7a5a9e', ground: '#f4e1c1', ground2: '#e0b48c', houses: ['#ffcfd2', '#f1c0e8', '#cfbaf0', '#ffffff'], roofs: ['#9b5de5', '#d62828', '#118ab2'], accents: A, sun: '#ffd166' } },
+    palette: { sky: ['#f4845f', '#ffb4a2', '#ffe8d6'], far: '#8a5a9e', mid: '#6a4486', ground: '#eec9a3', ground2: '#d9a06b', houses: ['#ffb3c1', '#e0aaff', '#a2d2ff', '#fff1d6'], roofs: ['#7b2cbf', '#d62828', '#0b7285'], accents: A, sun: '#ffd166' } },
   { id: 'm6', num: 12, name: 'Grand Souk Noon', chapter: 2, theme: 'market', diffs: 10, time: 200, seed: 2206, landmark: 'dome', festival: true,
     palette: { sky: ['#fb8500', '#ffb703', '#ffe8d6'], far: '#8a5a6b', mid: '#6b4257', ground: '#e6ccb2', ground2: '#cfa06f', houses: ['#ffd6a5', '#ffadad', '#fdffb6', '#caffbf'], roofs: ['#9b2226', '#6a4c93', '#2a9d8f'], accents: A, sun: '#ffe45e' } },
 ];

@@ -18,7 +18,7 @@ export const OBSERVATORY_SCENES = [
   { id: 'o5', num: 17, name: 'Nebula Balcony', chapter: 3, theme: 'observatory', diffs: 12, time: 230, seed: 3305, landmark: 'telescope',
     palette: { sky: ['#03045e', '#023e8a', '#0077b6'], far: '#023e8a', mid: '#012a5e', ground: '#013a63', ground2: '#012a47', houses: ['#023e8a'], roofs: ['#00b4d8'], accents: A, sun: '#f8f4ec' } },
   { id: 'o6', num: 18, name: 'The Grand Observatory', chapter: 3, theme: 'observatory', diffs: 12, time: 240, seed: 3306, landmark: 'dome', festival: true,
-    palette: { sky: ['#0b132b', '#1c2541', '#3a506b'], far: '#1c2541', mid: '#141c33', ground: '#1c2b4a', ground2: '#111a30', houses: ['#24365e'], roofs: ['#5bc0be'], accents: A, sun: '#f8f4ec' } },
+    palette: { sky: ['#16265c', '#2c4478', '#5a7bb0'], far: '#2c4478', mid: '#1f3260', ground: '#2c4470', ground2: '#1c2c50', houses: ['#33415c'], roofs: ['#5bc0be'], accents: A, sun: '#f8f4ec' } },
 ];
 
 export function buildObservatory(scene, rng) {

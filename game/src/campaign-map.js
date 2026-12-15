@@ -9,7 +9,21 @@ import { drawPanel } from './scene-painter.js';
 import { totalStars, stampCount } from './save-profile.js';
 import { achievementCount } from './journal-stamps.js';
 
+const TOTAL_DIFFS = SCENES.reduce((a, s) => a + s.diffs, 0); // 161 across 18 paintings
 let preview = null;
+const thumbs = new Map();
+function getThumb(scene) {
+  if (thumbs.has(scene.num)) return thumbs.get(scene.num);
+  const c = document.createElement('canvas');
+  c.width = 152; c.height = 152;
+  const tctx = c.getContext('2d');
+  tctx.scale(2, 2);
+  const elements = buildSceneElements(scene);
+  const { diffs, extra } = chooseDifferences(scene, elements, scene.diffs, scene.seed * 1000);
+  drawPanel(tctx, scene, elements, extra, diffs, 0, 0, 0, 76, 76);
+  thumbs.set(scene.num, c);
+  return c;
+}
 function getPreview(scene) {
   if (preview && preview.num === scene.num) return preview;
   const elements = buildSceneElements(scene);
@@ -33,7 +47,7 @@ export function drawMap(ctx) {
   // header
   panel(ctx, 16, 10, W - 32, 84, 'rgba(29,18,51,0.92)');
   text(ctx, 'MIRRORLIGHT ATELIER', 36, 36, 30, GOLD);
-  text(ctx, 'Spot the difference in 18 twin paintings — before the candle dies', 36, 68, 16.5, CREAM, 'left', 700);
+  text(ctx, `${TOTAL_DIFFS} differences in 18 twin paintings — before the candle dies`, 36, 68, 16.5, CREAM, 'left', 700);
   text(ctx, `★ ${totalStars(p)}/54`, 760, 38, 28, '#ffd166', 'center');
   text(ctx, `● ${p.coins} coins`, 760, 70, 17, '#ffd166', 'center', 700);
   text(ctx, `${stampCount(p)}/18 stamps`, 920, 38, 22, CREAM, 'center');
@@ -65,11 +79,11 @@ export function drawMap(ctx) {
     // path
     ctx.strokeStyle = 'rgba(255,201,77,0.4)'; ctx.lineWidth = 3; ctx.setLineDash([2, 9]);
     ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(238, y + 62); ctx.lineTo(238 + 5 * 122, y + 62); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(234, y + 56); ctx.lineTo(234 + 5 * 118, y + 56); ctx.stroke();
     ctx.setLineDash([]);
     scenes.forEach((s, i) => {
-      const cx = 238 + i * 122;
-      const cy = y + 62;
+      const cx = 234 + i * 118;
+      const cy = y + 56;
       const unlocked = s.num <= p.unlocked;
       const stars = p.stars[s.id] || 0;
       const isNext = s.num === p.unlocked && stars === 0;
@@ -77,27 +91,36 @@ export function drawMap(ctx) {
         ctx.beginPath(); ctx.arc(cx, cy, 44 + 3 * Math.sin(G.now / 280), 0, Math.PI * 2);
         ctx.lineWidth = 3; ctx.strokeStyle = GOLD; ctx.stroke();
       }
+      // every node shows its real painting; locked ones stay colourful
+      // under a light veil + lock, so the road ahead reads as treasure
       ctx.save();
       ctx.beginPath(); ctx.arc(cx, cy, 38, 0, Math.PI * 2); ctx.clip();
-      const g = ctx.createLinearGradient(cx, cy - 38, cx, cy + 38);
-      g.addColorStop(0, s.palette.sky[0]); g.addColorStop(1, s.palette.ground);
-      ctx.fillStyle = unlocked ? g : '#3a3350';
-      ctx.fillRect(cx - 38, cy - 38, 76, 76);
+      ctx.drawImage(getThumb(s), cx - 38, cy - 38, 76, 76);
+      if (!unlocked) { ctx.fillStyle = 'rgba(24,16,48,0.34)'; ctx.fillRect(cx - 38, cy - 38, 76, 76); }
       ctx.restore();
       ctx.beginPath(); ctx.arc(cx, cy, 38, 0, Math.PI * 2);
-      ctx.lineWidth = 3; ctx.strokeStyle = unlocked ? ch.color : 'rgba(255,243,214,0.3)'; ctx.stroke();
+      ctx.lineWidth = 3; ctx.strokeStyle = unlocked ? ch.color : 'rgba(255,201,77,0.65)'; ctx.stroke();
+      // number badge + diff-count pill, both inside the node
+      ctx.beginPath(); ctx.arc(cx - 27, cy - 27, 13, 0, Math.PI * 2);
+      ctx.fillStyle = unlocked ? ch.color : 'rgba(29,18,51,0.92)'; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = '#fff3d6'; ctx.stroke();
+      text(ctx, String(s.num), cx - 27, cy - 26, 14, unlocked ? INK : GOLD, 'center');
+      rr(ctx, cx - 27, cy + 17, 54, 17, 8);
+      ctx.fillStyle = 'rgba(29,18,51,0.88)'; ctx.fill();
+      text(ctx, `${s.diffs} diffs`, cx, cy + 26, 11.5, '#ffe45e', 'center', 700);
       if (unlocked) {
-        text(ctx, String(s.num), cx, cy - 8, 28, '#ffffff', 'center');
-        text(ctx, `${s.diffs} diffs`, cx, cy + 18, 13.5, 'rgba(255,255,255,0.92)', 'center', 700);
-        addButton(cx - 44, cy - 44, 88, 118, 'scene:' + s.num, s.name);
+        addButton(cx - 44, cy - 44, 88, 124, 'scene:' + s.num, s.name);
       } else {
-        drawLock(ctx, cx, cy - 4, 30);
-        text(ctx, String(s.num), cx, cy + 24, 14, 'rgba(255,243,214,0.6)', 'center', 700);
+        drawLock(ctx, cx + 24, cy - 22, 17);
       }
-      text(ctx, '★★★'.slice(0, stars) + '☆☆☆'.slice(0, 3 - stars), cx, cy + 52, 16,
-        stars ? '#ffd166' : 'rgba(255,243,214,0.35)', 'center');
-      const nm = s.name.length > 15 ? s.name.slice(0, 14) + '…' : s.name;
-      text(ctx, nm, cx, cy + 72, 12.5, unlocked ? CREAM : 'rgba(255,243,214,0.45)', 'center', 700);
+      text(ctx, '★★★'.slice(0, stars) + '☆☆☆'.slice(0, 3 - stars), cx, cy + 47, 15,
+        stars ? '#ffd166' : 'rgba(255,243,214,0.4)', 'center');
+      // full name on up to two short lines — never truncated, never clipped
+      const words = s.name.replace('The ', '').split(' ');
+      const lines = words.length > 2 ? [words.slice(0, -1).join(' '), words[words.length - 1]]
+        : words.length === 2 && s.name.length > 13 ? words : [s.name.replace('The ', '')];
+      lines.forEach((ln, li) =>
+        text(ctx, ln, cx, cy + 63 + li * 14, 12, unlocked ? CREAM : 'rgba(255,243,214,0.72)', 'center', 700));
     });
   });
 
@@ -120,8 +143,8 @@ export function drawMap(ctx) {
     rr(ctx, x, y, w, h, 7); ctx.clip();
     for (const d of pv.diffs) {
       if (!d.found) continue;
-      ctx.beginPath(); ctx.arc(x + d.x * w, y + d.y * h, 13, 0, Math.PI * 2);
-      ctx.lineWidth = 3.5; ctx.strokeStyle = '#ffc94d'; ctx.stroke();
+      ctx.beginPath(); ctx.arc(x + d.x * w, y + d.y * h, 10, 0, Math.PI * 2);
+      ctx.lineWidth = 3; ctx.strokeStyle = '#ffc94d'; ctx.stroke();
     }
     ctx.restore();
     text(ctx, side === 0 ? 'ORIGINAL' : 'TWIN', x + w / 2, y + h + 18, 13.5,
@@ -141,7 +164,7 @@ export function drawMap(ctx) {
 
   // mode cards bottom
   const cards = [
-    { key: 'campaign', title: '1 · CAMPAIGN', big: `${totalStars(p)}/54 ★`, desc: '18 scenes, 3 chapters, stamps & shop', action: 'scene:' + next.num, color: '#f2a03d' },
+    { key: 'campaign', title: '1 · CAMPAIGN', big: `${totalStars(p)}/54 ★`, desc: `18 scenes · ${TOTAL_DIFFS} differences · 3 chapters`, action: 'scene:' + next.num, color: '#f2a03d' },
     { key: 'daily', title: '2 · DAILY TWIN', big: `streak ${p.daily.streak} ☀`, desc: '8 differences, same puzzle for everyone today', action: 'mode:daily', color: '#06d6a0' },
     { key: 'endless', title: '3 · TIME ATTACK', big: `best ${p.endlessBest}`, desc: '60s clock, +2s per find, scenes get harder', action: 'mode:endless', color: '#ef476f' },
     { key: 'zen', title: '4 · ZEN HUNT', big: 'no candle ∞', desc: 'No timer, no heart loss, extra hints', action: 'mode:zen', color: '#4cc9f0' },

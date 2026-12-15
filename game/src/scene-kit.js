@@ -51,10 +51,12 @@ export function skyline(rng, palette, yBase, count, layer = 1) {
 
 export function crowd(rng, accents, y, count, layer = 6) {
   const out = [];
+  const coats = rng.shuffle(accents.slice()); // no two neighbours share a coat
   for (let i = 0; i < count; i++) {
     const x = 0.06 + (i / Math.max(1, count - 1)) * 0.88 + rng.range(-0.02, 0.02);
-    out.push(el('figure', x, y + rng.range(-0.012, 0.012), rng.range(0.13, 0.17),
-      rng.pick(accents), { layer, diffable: true, flip: rng.chance(0.5), seed: rng.int(1, 999) }));
+    out.push(el('figure', x, y + rng.range(-0.016, 0.01), rng.range(0.115, 0.185),
+      coats[i % coats.length], { layer: layer + (i % 3) * 0.05, diffable: true,
+        flip: rng.chance(0.5), seed: rng.int(1, 9999), c2: coats[(i + 3) % coats.length] }));
   }
   return out;
 }
@@ -63,8 +65,11 @@ export function propRow(rng, types, accents, y, count, layer = 6) {
   const out = [];
   for (let i = 0; i < count; i++) {
     const x = 0.05 + (i / Math.max(1, count - 1)) * 0.9 + rng.range(-0.025, 0.025);
-    out.push(el(rng.pick(types), x, y + rng.range(-0.015, 0.015), rng.range(0.07, 0.115),
-      rng.pick(accents), { layer, diffable: true, flip: rng.chance(0.5), seed: rng.int(1, 999) }));
+    out.push(el(types[(i + rng.int(0, types.length - 1)) % types.length], x,
+      y + rng.range(-0.015, 0.015), rng.range(0.07, 0.12),
+      accents[(i * 3 + rng.int(0, 2)) % accents.length],
+      { layer, diffable: true, flip: rng.chance(0.5), seed: rng.int(1, 9999),
+        c2: accents[(i * 5 + 1) % accents.length] }));
   }
   return out;
 }
