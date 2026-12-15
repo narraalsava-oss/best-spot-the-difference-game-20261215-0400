@@ -9,10 +9,10 @@ stained-glass atelier paints every scene twice, and the twin is never quite
 true. You are the auditor of light: find every crack between the ORIGINAL
 and its TWIN before the candle dies.
 
-Eighteen scenes in three chapters — Harbor Dawn, Market Noon and Observatory
-Night — each a layered procedural illustration of lantern quays, spice stalls
-and telescope terraces. 161 differences in all, rising from 5 to 12 per scene and come in
-seven kinds: Vanished, Appeared, Recolored, Resized, Mirrored, Detail and
+161 differences across 18 twin paintings in three chapters — Harbor Dawn,
+Market Noon and Observatory Night — each a layered procedural illustration
+of lantern quays, spice stalls and telescope terraces. Differences rise
+from 5 to 12 per scene and come in seven kinds: Vanished, Appeared, Recolored, Resized, Mirrored, Detail and
 Shifted. Later chapters hide smaller, quieter changes and plant decoys that
 look odd but are identical in both panels. Click either picture; a find rings
 gold on both panels with its kind named, a miss costs 5 seconds and a heart.
@@ -22,7 +22,7 @@ without ever counting as a miss.
 
 Around the hunt: a campaign map with 54 stars and chapter locks, a stamp
 book and journal (18 stamps, 12 achievements, lifetime kind tally), a tool
-shop with 8 numeric upgrades (28 levels) (Lens+, Hint+, Candle+, Heart+, Combo Guard,
+shop with 8 numeric upgrades over 28 levels (Lens+, Hint+, Candle+, Heart+, Combo Guard,
 Decoy Eye, Star Polish, Daily Charm), a date-seeded Daily Twin with streaks,
 60-second Time Attack, and a no-timer Zen Hunt. Progress saves locally. All
 art is procedural canvas, all sound is WebAudio synth, and the game runs
